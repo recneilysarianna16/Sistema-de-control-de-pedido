@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bajo Pedido · Gestor de Encargos</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-rose-100 via-pink-100 to-rose-200/80 text-rose-950 min-h-screen flex flex-col">
+
+  <!-- Header Flotante Vino Tinto -->
+  <div class="max-w-5xl w-full mx-auto px-4 pt-4">
+    <header class="bg-[#5e0b25] text-rose-50 rounded-3xl px-4 sm:px-5 py-3.5 shadow-lg shadow-rose-950/15 flex items-center justify-between gap-3 border border-rose-800/40">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-rose-200/15 border border-rose-200/25 text-rose-200 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white truncate leading-tight">Bajo Pedido</h1>
+
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnOpenNewOrder" type="button" class="inline-flex items-center gap-1.5 bg-rose-200 hover:bg-white active:bg-rose-100 text-[#4a071c] text-sm font-bold px-4 py-2.5 rounded-2xl shadow-sm transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          <span>Nuevo Encargo</span>
+        </button>
+      </div>
+    </header>
+  </div>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl w-full mx-auto px-4 py-5 flex-1 space-y-5">
+
+    <!-- Panel Superior de Resumen Unificado -->
+    <section aria-label="Resumen operativo" class="bg-white/85 backdrop-blur-sm rounded-3xl border border-rose-200/90 shadow-sm overflow-hidden grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-rose-200/80">
+      <!-- KPI 1: Encargos activos -->
+      <div class="p-4 sm:p-5 flex items-center justify-between gap-3">
+        <div>
+          <p class="text-[11px] font-bold text-rose-800/70 uppercase tracking-wider">Encargos activos</p>
+          <p id="kpiActiveCount" class="text-2xl sm:text-3xl font-extrabold text-[#6b0f2b] mt-1">0</p>
+          <p id="kpiActiveSub" class="text-xs text-rose-900/60 mt-0.5">Sin entregar</p>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-rose-100 text-[#6b0f2b] flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- KPI 2: Unidades por pedir / en camino -->
+      <div class="p-4 sm:p-5 flex items-center justify-between gap-3">
+        <div>
+          <p class="text-[11px] font-bold text-rose-800/70 uppercase tracking-wider">Unidades por pedir / camino</p>
+          <p id="kpiUnitsCount" class="text-2xl sm:text-3xl font-extrabold text-[#881337] mt-1">0</p>
+          <p id="kpiUnitsSub" class="text-xs text-rose-900/60 mt-0.5">0 por pedir · 0 en camino</p>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-pink-100 text-[#881337] flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- KPI 3: Dinero por cobrar al entregar -->
+      <div class="p-4 sm:p-5 flex items-center justify-between gap-3">
+        <div>
+          <p class="text-[11px] font-bold text-rose-800/70 uppercase tracking-wider">Por cobrar al entregar</p>
+          <p id="kpiPendingMoney" class="text-2xl sm:text-3xl font-extrabold text-[#5e0b25] mt-1">$0.00</p>
+          <p id="kpiPendingSub" class="text-xs text-rose-900/60 mt-0.5">Suma de saldos pendientes</p>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-rose-100 text-[#5e0b25] flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navegación por Pestañas (Píldoras Vino Tinto) -->
+    <div class="bg-[#5e0b25]/10 p-1.5 rounded-full flex items-center gap-1.5 border border-rose-300/50" role="tablist">
+      <button id="tabBtnOrders" type="button" role="tab" aria-selected="true" class="flex-1 py-2.5 px-4 rounded-full text-sm font-semibold transition flex items-center justify-center gap-2 bg-[#5e0b25] text-white shadow-sm cursor-pointer">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 12h.007v.008H3.75V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm-.375 5.25h.007v.008H3.75v-.008zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+        </svg>
+        <span>Lista de Pedidos</span>
+      </button>
+      <button id="tabBtnSupplier" type="button" role="tab" aria-selected="false" class="flex-1 py-2.5 px-4 rounded-full text-sm font-semibold transition flex items-center justify-center gap-2 text-[#5e0b25] hover:bg-white/50 cursor-pointer">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z" />
+        </svg>
+        <span>Resumen para Pedir al Proveedor</span>
+      </button>
+    </div>
+
+    <!-- VISTA 1: LISTA DE PEDIDOS -->
+    <section id="viewOrders" class="space-y-4">
+      <!-- Buscador y Filtros -->
+      <div class="bg-white/85 backdrop-blur-sm rounded-3xl border border-rose-200/90 p-4 shadow-xs space-y-3">
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-rose-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+            </svg>
+            <input id="searchInput" type="search" placeholder="Buscar por cliente, producto o variante..." class="w-full pl-10 pr-4 py-2.5 bg-rose-50/60 border border-rose-200 rounded-2xl text-sm text-rose-950 placeholder-rose-400 focus:outline-none focus:ring-2 focus:ring-[#6b0f2b] focus:bg-white transition" />
+          </div>
+          <div class="sm:w-56">
+            <select id="statusFilter" aria-label="Filtrar por estado" class="w-full px-3.5 py-2.5 bg-rose-50/60 border border-rose-200 rounded-2xl text-sm font-semibold text-[#5e0b25] focus:outline-none focus:ring-2 focus:ring-[#6b0f2b] focus:bg-white transition cursor-pointer">
+              <option value="Todos">Todos los estados</option>
+              <option value="Activos">Solo activos (sin entregar)</option>
+              <option value="Por pedir">Por pedir</option>
+              <option value="Pedido a proveedor">Pedido a proveedor</option>
+              <option value="Listo para entregar">Listo para entregar</option>
+              <option value="Entregado">Entregado</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Pills rápidas de estado -->
+        <div id="quickFilterPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button type="button" data-filter="Todos" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#5e0b25] text-white shrink-0 cursor-pointer transition">Todos</button>
+          <button type="button" data-filter="Por pedir" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-rose-100/80 text-[#5e0b25] hover:bg-rose-200/80 shrink-0 cursor-pointer transition">Por pedir</button>
+          <button type="button" data-filter="Pedido a proveedor" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-rose-100/80 text-[#5e0b25] hover:bg-rose-200/80 shrink-0 cursor-pointer transition">Pedido a proveedor</button>
+          <button type="button" data-filter="Listo para entregar" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-rose-100/80 text-[#5e0b25] hover:bg-rose-200/80 shrink-0 cursor-pointer transition">Listo para entregar</button>
+          <button type="button" data-filter="Entregado" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-rose-100/80 text-[#5e0b25] hover:bg-rose-200/80 shrink-0 cursor-pointer transition">Entregado</button>
+        </div>
+      </div>
+
+      <!-- Contenedor de tarjetas de pedidos -->
+      <div id="ordersList" class="space-y-3"></div>
+    </section>
+
+    <!-- VISTA 2: RESUMEN PARA PEDIR AL PROVEEDOR -->
+    <section id="viewSupplier" class="hidden space-y-4">
+      <div class="bg-white/85 backdrop-blur-sm rounded-3xl border border-rose-200/90 p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-[#5e0b25]">Consolidado de Compra al Mayorista</h2>
+          <p class="text-xs text-rose-900/65 mt-0.5">Agrupa automáticamente las unidades por producto y variante.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="supplierScopeSelect" aria-label="Alcance del resumen" class="px-3 py-2 bg-rose-50/70 border border-rose-200 rounded-2xl text-xs font-semibold text-[#5e0b25] focus:outline-none focus:ring-2 focus:ring-[#6b0f2b] cursor-pointer">
+            <option value="Por pedir">Solo "Por pedir"</option>
+            <option value="Por pedir y en camino">"Por pedir" + "Pedido a proveedor"</option>
+          </select>
+          <button id="btnCopySupplierList" type="button" class="inline-flex items-center gap-1.5 bg-[#5e0b25] hover:bg-[#4a071c] text-white text-xs font-semibold px-4 py-2 rounded-2xl transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
+            </svg>
+            <span>Copiar lista</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="supplierList" class="space-y-3"></div>
+    </section>
+
+  </main>
+
+  <!-- Footer disimulado con botones de respaldo y firma -->
+  <footer class="max-w-5xl w-full mx-auto px-4 py-6 mt-4 border-t border-rose-300/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-rose-900/70">
+    <p>Desarrollado por <span class="font-bold text-[#5e0b25]">Ari Code</span> · Guardado local offline</p>
+    <div class="flex items-center gap-3">
+      <button id="btnExportBackup" type="button" class="hover:text-[#5e0b25] underline decoration-rose-300 underline-offset-2 transition cursor-pointer">
+        Exportar Respaldo (.json)
+      </button>
+      <span aria-hidden="true">·</span>
+      <button id="btnImportBackup" type="button" class="hover:text-[#5e0b25] underline decoration-rose-300 underline-offset-2 transition cursor-pointer">
+        Cargar Respaldo
+      </button>
+      <input id="backupFileInput" type="file" accept=".json,application/json" class="hidden" />
+    </div>
+  </footer>
+
+  <!-- MODAL: Nuevo / Editar Encargo Bajo Pedido -->
+  <div id="orderModal" class="fixed inset-0 z-50 hidden bg-rose-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden border border-rose-200">
+      <div class="px-5 py-4 bg-[#5e0b25] text-white flex items-center justify-between">
+        <h2 id="orderModalTitle" class="text-base font-bold">Nuevo Encargo Bajo Pedido</h2>
+        <button id="btnCloseOrderModal" type="button" aria-label="Cerrar formulario" class="p-1.5 rounded-xl text-rose-200 hover:text-white hover:bg-rose-800/60 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="orderForm" class="p-5 overflow-y-auto space-y-4">
+        <input type="hidden" id="fieldId" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="fieldCliente" class="block text-xs font-semibold text-[#5e0b25] mb-1">Nombre del cliente *</label>
+            <input id="fieldCliente" type="text" required placeholder="Ej. María Pérez" class="w-full px-3.5 py-2.5 bg-rose-50/50 border border-rose-200 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-[#6b0f2b] focus:bg-white" />
+          </div>
+          <div>
+            <label for="fieldTelefono" class="block text-xs font-semibold text-[#5e0b25] mb-1">WhatsApp (con código país) *</label>
+            <input id="fieldTelefono" type="tel" required placeholder="Ej. 584141234567" class="w-full px-3.5 py-2.5 bg-rose-50/50 border border-rose-200 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-[#6b0f2b] focus:bg-white" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="fieldProducto" class="block text-xs font-semibold text-[#5e0b25] mb-1">Producto *</label>
+            <input id="fieldProducto" type="text" required placeholder="Ej. Zapatillas Runner" class="w-full px-3.5 py-2.5 bg-rose-50/50 border border-rose-200 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-[#6b0f2b] focus:bg-white" />
+          </div>
+          <div>
+            <label for="fieldVariante" class="block text-xs font-semibold text-[#5e0b25] mb-1">Variante (talla/color/modelo)</label>
+            <input id="fieldVariante" type="text" placeholder="Ej. Negro · Talla 38" class="w-full px-3.5 py-2.5 bg-rose-50/50 border border-rose-200 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-[#6b0f2b] focus:bg-white" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label for="fieldCantidad" class="block text-xs font-semibold text-[#5e0b25] mb-1">Cantidad *</label>
+            <input id="fieldCantidad" type="number" min="1" step="1" value="1" required class="w-full px-3 py-2.5 bg-rose-50/50 border border-rose-200 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-[#6b0f2b] focus:bg-white" />
+          </div>
+          <div>
+            <label for="fieldPrecio" class="block text-xs font-semibold text-[#5e0b25] mb-1">Precio USD *</label>
+            <input id="fieldPrecio" type="number" min="0" step="0.01" placeholder="0.00" required class="w-full px-3 py-2.5 bg-rose-50/50 border border-rose-200 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-[#6b0f2b] focus:bg-white" />
+          </div>
+          <div>
+            <label for="fieldAbono" class="block text-xs font-semibold text-[#5e0b25] mb-1">Abono USD</label>
+            <input id="fieldAbono" type="number" min="0" step="0.01" value="0" class="w-full px-3 py-2.5 bg-rose-50/50 border border-rose-200 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-[#6b0f2b] focus:bg-white" />
+          </div>
+        </div>
+
+        <!-- Cálculo automático en vivo -->
+        <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3.5 flex items-center justify-between gap-4">
+          <div>
+            <span class="block text-[11px] font-bold text-rose-800/75 uppercase">Total del encargo</span>
+            <span id="liveTotal" class="text-lg font-extrabold text-[#5e0b25]">$0.00</span>
+          </div>
+          <div class="text-right">
+            <span class="block text-[11px] font-bold text-rose-800/75 uppercase">Saldo pendiente</span>
+            <span id="liveBalance" class="text-lg font-extrabold text-[#881337]">$0.00</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="fieldFecha" class="block text-xs font-semibold text-[#5e0b25] mb-1">Fecha *</label>
+            <input id="fieldFecha" type="date" required class="w-full px-3.5 py-2.5 bg-rose-50/50 border border-rose-200 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-[#6b0f2b] focus:bg-white" />
+          </div>
+          <div>
+            <label for="fieldEstado" class="block text-xs font-semibold text-[#5e0b25] mb-1">Estado *</label>
+            <select id="fieldEstado" required class="w-full px-3.5 py-2.5 bg-rose-50/50 border border-rose-200 rounded-2xl text-sm font-semibold text-[#5e0b25] focus:outline-none focus:ring-2 focus:ring-[#6b0f2b] focus:bg-white cursor-pointer">
+              <option value="Por pedir">Por pedir</option>
+              <option value="Pedido a proveedor">Pedido a proveedor</option>
+              <option value="Listo para entregar">Listo para entregar</option>
+              <option value="Entregado">Entregado</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button id="btnCancelOrderModal" type="button" class="px-4 py-2.5 rounded-2xl text-sm font-semibold text-rose-800 hover:bg-rose-100 transition cursor-pointer">
+            Cancelar
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-2xl text-sm font-bold bg-[#5e0b25] hover:bg-[#4a071c] text-white shadow-sm transition cursor-pointer">
+            Guardar Encargo
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Registrar Abono Extra -->
+  <div id="abonoModal" class="fixed inset-0 z-50 hidden bg-rose-950/60 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="abonoModalTitle">
+    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden border border-rose-200">
+      <div class="px-5 py-4 bg-[#5e0b25] text-white flex items-center justify-between">
+        <h3 id="abonoModalTitle" class="text-base font-bold">Registrar Abono Extra</h3>
+        <button id="btnCloseAbonoModal" type="button" aria-label="Cerrar" class="p-1.5 rounded-xl text-rose-200 hover:text-white hover:bg-rose-800/60 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="abonoForm" class="p-5 space-y-4">
+        <input type="hidden" id="abonoOrderId" />
+        <div class="text-sm text-rose-900/80 space-y-1 bg-rose-50 p-3.5 rounded-2xl border border-rose-200">
+          <p class="font-bold text-[#5e0b25]" id="abonoClientLabel"></p>
+          <p class="text-xs" id="abonoProductLabel"></p>
+          <div class="flex justify-between text-xs pt-1.5 border-t border-rose-200 mt-1.5">
+            <span>Saldo actual pendiente:</span>
+            <span class="font-extrabold text-[#5e0b25]" id="abonoCurrentBalance">$0.00</span>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="abonoExtraInput" class="text-xs font-semibold text-[#5e0b25]">Monto del abono (USD)</label>
+            <button id="btnFillFullBalance" type="button" class="text-xs font-bold text-[#881337] hover:underline cursor-pointer">Liquidar saldo</button>
+          </div>
+          <input id="abonoExtraInput" type="number" min="0.01" step="0.01" required placeholder="0.00" class="w-full px-3.5 py-2.5 bg-rose-50/50 border border-rose-200 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-[#6b0f2b] focus:bg-white" />
+        </div>
+        <div class="flex items-center justify-end gap-2">
+          <button id="btnCancelAbonoModal" type="button" class="px-4 py-2 rounded-2xl text-sm font-semibold text-rose-800 hover:bg-rose-100 cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-2xl text-sm font-bold bg-[#5e0b25] hover:bg-[#4a071c] text-white cursor-pointer">Sumar Abono</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Confirmación (Eliminar o Cargar Respaldo) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-rose-950/60 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl p-5 space-y-4 border border-rose-200">
+      <h3 id="confirmTitle" class="text-base font-bold text-[#5e0b25]">Confirmar acción</h3>
+      <p id="confirmMessage" class="text-sm text-rose-900/75"></p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="btnConfirmCancel" type="button" class="px-4 py-2 rounded-2xl text-sm font-semibold text-rose-800 hover:bg-rose-100 cursor-pointer">Cancelar</button>
+        <button id="btnConfirmOk" type="button" class="px-4 py-2 rounded-2xl text-sm font-bold bg-[#5e0b25] hover:bg-[#4a071c] text-white cursor-pointer">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-[#4a071c] text-rose-100 text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full shadow-lg border border-rose-700/60 transition-opacity duration-200"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'bajo_pedido_orders_v1';
+      var INIT_FLAG_KEY = 'bajo_pedido_init_v1';
+
+      var STATUSES = [
+        'Por pedir',
+        'Pedido a proveedor',
+        'Listo para entregar',
+        'Entregado'
+      ];
+
+      var STATUS_STYLES = {
+        'Por pedir': {
+          badge: 'bg-rose-100 text-[#6b0f2b] border-rose-300',
+          dot: 'bg-[#6b0f2b]'
+        },
+        'Pedido a proveedor': {
+          badge: 'bg-pink-100 text-pink-900 border-pink-300',
+          dot: 'bg-pink-700'
+        },
+        'Listo para entregar': {
+          badge: 'bg-[#5e0b25] text-rose-50 border-[#5e0b25]',
+          dot: 'bg-rose-200'
+        },
+        'Entregado': {
+          badge: 'bg-rose-50 text-rose-800/60 border-rose-200',
+          dot: 'bg-rose-300'
+        }
+      };
+
+      var state = {
+        orders: [],
+        activeTab: 'orders',
+        search: '',
+        statusFilter: 'Todos',
+        supplierScope: 'Por pedir'
+      };
+
+      var memoryFallback = null;
+      var confirmCallback = null;
+      var toastTimer = null;
+
+      function getTodayISO() {
+        var d = new Date();
+        var y = d.getFullYear();
+        var m = String(d.getMonth() + 1).padStart(2, '0');
+        var day = String(d.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + day;
+      }
+
+      function generateId() {
+        return 'ord_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function formatUSD(amount) {
+        var num = Number(amount) || 0;
+        return '$' + num.toFixed(2);
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function sanitizePhone(phone) {
+        return String(phone || '').replace(/\D/g, '');
+      }
+
+      function calcOrderTotal(order) {
+        return Math.max(0, (Number(order.cantidad) || 0) * (Number(order.precioUnitario) || 0));
+      }
+
+      function calcOrderBalance(order) {
+        var total = calcOrderTotal(order);
+        var abono = Math.max(0, Number(order.abono) || 0);
+        return Math.max(0, total - abono);
+      }
+
+      function loadOrders() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          var initialized = localStorage.getItem(INIT_FLAG_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              state.orders = parsed;
+              return;
+            }
+          }
+          if (!initialized) {
+            state.orders = getStarterOrders();
+            saveOrders();
+            localStorage.setItem(INIT_FLAG_KEY, '1');
+          } else {
+            state.orders = [];
+          }
+        } catch (err) {
+          if (Array.isArray(memoryFallback)) {
+            state.orders = memoryFallback;
+          } else {
+            state.orders = getStarterOrders();
+            memoryFallback = state.orders.slice();
+          }
+        }
+      }
+
+      function saveOrders() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.orders));
+          localStorage.setItem(INIT_FLAG_KEY, '1');
+        } catch (err) {
+          memoryFallback = state.orders.slice();
+        }
+      }
+
+      function getStarterOrders() {
+        var today = getTodayISO();
+        return [
+          {
+            id: generateId(),
+            cliente: 'Sofía Mendoza',
+            telefono: '584145550101',
+            producto: 'Conjunto Deportivo Seamless',
+            variante: 'Negro · Talla M',
+            cantidad: 2,
+            precioUnitario: 28,
+            abono: 20,
+            fecha: today,
+            estado: 'Por pedir'
+          },
+          {
+            id: generateId(),
+            cliente: 'Carlos Rivas',
+            telefono: '584125550202',
+            producto: 'Conjunto Deportivo Seamless',
+            variante: 'Negro · Talla M',
+            cantidad: 1,
+            precioUnitario: 28,
+            abono: 28,
+            fecha: today,
+            estado: 'Por pedir'
+          },
+          {
+            id: generateId(),
+            cliente: 'Valentina León',
+            telefono: '584245550303',
+            producto: 'Termo Térmico 1L',
+            variante: 'Vino Tinto',
+            cantidad: 3,
+            precioUnitario: 18.5,
+            abono: 25,
+            fecha: today,
+            estado: 'Listo para entregar'
+          }
+        ];
+      }
+
+      function showToast(message) {
+        var el = document.getElementById('toast');
+        el.textContent = message;
+        el.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.add('hidden');
+        }, 2800);
+      }
+
+      function openConfirm(title, message, okLabel, okClass, onConfirm) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        var okBtn = document.getElementById('btnConfirmOk');
+        okBtn.textContent = okLabel || 'Confirmar';
+        okBtn.className = 'px-4 py-2 rounded-2xl text-sm font-bold text-white cursor-pointer ' + (okClass || 'bg-[#5e0b25] hover:bg-[#4a071c]');
+        confirmCallback = onConfirm;
+        document.getElementById('confirmModal').classList.remove('hidden');
+      }
+
+      function closeConfirm() {
+        document.getElementById('confirmModal').classList.add('hidden');
+        confirmCallback = null;
+      }
+
+      function updateKPIs() {
+        var activeOrders = state.orders.filter(function (o) {
+          return o.estado !== 'Entregado';
+        });
+
+        var unitsPorPedir = 0;
+        var unitsEnCamino = 0;
+        var pendingMoney = 0;
+
+        state.orders.forEach(function (o) {
+          var qty = Number(o.cantidad) || 0;
+          if (o.estado === 'Por pedir') unitsPorPedir += qty;
+          if (o.estado === 'Pedido a proveedor') unitsEnCamino += qty;
+          if (o.estado !== 'Entregado') {
+            pendingMoney += calcOrderBalance(o);
+          }
+        });
+
+        document.getElementById('kpiActiveCount').textContent = activeOrders.length;
+        document.getElementById('kpiActiveSub').textContent = activeOrders.length === 1 ? '1 encargo sin entregar' : activeOrders.length + ' encargos sin entregar';
+        document.getElementById('kpiUnitsCount').textContent = unitsPorPedir + unitsEnCamino;
+        document.getElementById('kpiUnitsSub').textContent = unitsPorPedir + ' por pedir · ' + unitsEnCamino + ' en camino';
+        document.getElementById('kpiPendingMoney').textContent = formatUSD(pendingMoney);
+      }
+
+      function buildWhatsAppUrl(order) {
+        var phone = sanitizePhone(order.telefono);
+        var balance = calcOrderBalance(order);
+        var itemDesc = order.cantidad + 'x ' + order.producto + (order.variante ? ' (' + order.variante + ')' : '');
+        var msg = '';
+
+        if (order.estado === 'Listo para entregar') {
+          msg = '¡Hola ' + order.cliente + '! Tu encargo de ' + itemDesc + ' ya llegó y está listo para entregar. ';
+          if (balance > 0) {
+            msg += 'Tu saldo pendiente al entregar es de ' + formatUSD(balance) + ' USD. ¿Cómo coordinamos la entrega?';
+          } else {
+            msg += '¡Ya está pagado en su totalidad! Avísame para coordinar la entrega.';
+          }
+        } else {
+          msg = '¡Hola ' + order.cliente + '! Te escribo sobre tu encargo de ' + itemDesc + ' (Estado: ' + order.estado + '). ';
+          if (balance > 0) {
+            msg += 'Tienes un saldo pendiente de ' + formatUSD(balance) + ' USD.';
+          } else {
+            msg += 'Tu pedido ya se encuentra pagado en su totalidad.';
+          }
+        }
+
+        return 'https://wa.me/' + phone + '?text=' + encodeURIComponent(msg);
+      }
+
+      function getNextStatus(current) {
+        var idx = STATUSES.indexOf(current);
+        if (idx === -1 || idx >= STATUSES.length - 1) return null;
+        return STATUSES[idx + 1];
+      }
+
+      function renderOrders() {
+        var container = document.getElementById('ordersList');
+        var q = state.search.trim().toLowerCase();
+        var filter = state.statusFilter;
+
+        var filtered = state.orders.filter(function (o) {
+          if (filter === 'Activos' && o.estado === 'Entregado') return false;
+          if (filter !== 'Todos' && filter !== 'Activos' && o.estado !== filter) return false;
+
+          if (!q) return true;
+          var haystack = [o.cliente, o.producto, o.variante, o.telefono].join(' ').toLowerCase();
+          return haystack.indexOf(q) !== -1;
+        });
+
+        filtered.sort(function (a, b) {
+          if (a.estado === 'Entregado' && b.estado !== 'Entregado') return 1;
+          if (a.estado !== 'Entregado' && b.estado === 'Entregado') return -1;
+          return (b.fecha || '').localeCompare(a.fecha || '');
+        });
+
+        if (filtered.length === 0) {
+          container.innerHTML =
+            '<div class="bg-white/80 rounded-3xl border border-dashed border-rose-300 p-8 text-center">' +
+              '<p class="text-sm font-bold text-[#5e0b25]">No hay encargos que coincidan</p>' +
+              '<p class="text-xs text-rose-900/60 mt-1">Prueba cambiando el filtro o crea un nuevo encargo.</p>' +
+            '</div>';
+          return;
+        }
+
+        container.innerHTML = filtered.map(function (o) {
+          var total = calcOrderTotal(o);
+          var balance = calcOrderBalance(o);
+          var style = STATUS_STYLES[o.estado] || STATUS_STYLES['Por pedir'];
+          var nextStatus = getNextStatus(o.estado);
+          var waUrl = buildWhatsAppUrl(o);
+          var hasPhone = sanitizePhone(o.telefono).length >= 7;
+
+          var statusOptions = STATUSES.map(function (st) {
+            return '<option value="' + escapeHtml(st) + '"' + (o.estado === st ? ' selected' : '') + '>' + escapeHtml(st) + '</option>';
+          }).join('');
+
+          return (
+            '<article class="bg-white/90 backdrop-blur-sm rounded-3xl border border-rose-200/90 p-4 sm:p-5 shadow-xs space-y-3" data-order-id="' + escapeHtml(o.id) + '">' +
+              '<div class="flex flex-wrap items-start justify-between gap-2">' +
+                '<div class="min-w-0">' +
+                  '<div class="flex items-center gap-2 flex-wrap">' +
+                    '<h3 class="text-sm sm:text-base font-bold text-[#4a071c]">' + escapeHtml(o.cliente) + '</h3>' +
+                    '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ' + style.badge + '">' +
+                      '<span class="w-1.5 h-1.5 rounded-full ' + style.dot + '"></span>' +
+                      escapeHtml(o.estado) +
+                    '</span>' +
+                  '</div>' +
+                  '<p class="text-xs text-rose-900/60 mt-0.5">' +
+                    escapeHtml(o.fecha || '') + (o.telefono ? ' · ' + escapeHtml(o.telefono) : '') +
+                  '</p>' +
+                '</div>' +
+                '<div class="flex items-center gap-1">' +
+                  '<button type="button" data-action="edit" data-id="' + escapeHtml(o.id) + '" title="Editar encargo" class="p-2 rounded-xl text-rose-400 hover:text-[#5e0b25] hover:bg-rose-100 transition cursor-pointer">' +
+                    '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" /></svg>' +
+                  '</button>' +
+                  '<button type="button" data-action="delete" data-id="' + escapeHtml(o.id) + '" title="Eliminar encargo" class="p-2 rounded-xl text-rose-400 hover:text-rose-700 hover:bg-rose-100 transition cursor-pointer">' +
+                    '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" /></svg>' +
+                  '</button>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="bg-rose-50/75 border border-rose-100 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">' +
+                '<div>' +
+                  '<p class="text-sm font-bold text-[#4a071c]">' +
+                    '<span class="inline-block bg-[#5e0b25] text-rose-100 font-bold px-2.5 py-0.5 rounded-full text-xs mr-1.5">' + escapeHtml(o.cantidad) + 'x</span>' +
+                    escapeHtml(o.producto) +
+                  '</p>' +
+                  (o.variante ? '<p class="text-xs text-rose-900/65 mt-0.5">Variante: ' + escapeHtml(o.variante) + '</p>' : '') +
+                '</div>' +
+                '<div class="flex items-center gap-4 text-xs sm:text-right border-t sm:border-t-0 border-rose-200/70 pt-2 sm:pt-0">' +
+                  '<div>' +
+                    '<span class="block text-rose-800/55">Total</span>' +
+                    '<span class="font-semibold text-rose-950">' + formatUSD(total) + '</span>' +
+                  '</div>' +
+                  '<div>' +
+                    '<span class="block text-rose-800/55">Abonado</span>' +
+                    '<span class="font-semibold text-rose-950">' + formatUSD(o.abono) + '</span>' +
+                  '</div>' +
+                  '<div>' +
+                    '<span class="block text-rose-800/55">Pendiente</span>' +
+                    '<span class="font-extrabold ' + (balance > 0 ? 'text-[#6b0f2b]' : 'text-rose-400') + '">' +
+                      (balance > 0 ? formatUSD(balance) : 'Pagado') +
+                    '</span>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">' +
+                '<div class="flex items-center gap-2 flex-wrap">' +
+                  '<select data-action="status-select" data-id="' + escapeHtml(o.id) + '" aria-label="Cambiar estado" class="px-3 py-2 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-2xl text-xs font-semibold text-[#5e0b25] focus:outline-none focus:ring-2 focus:ring-[#6b0f2b] cursor-pointer">' +
+                    statusOptions +
+                  '</select>' +
+                  (nextStatus
+                    ? '<button type="button" data-action="next-status" data-id="' + escapeHtml(o.id) + '" class="px-3.5 py-2 rounded-2xl text-xs font-semibold bg-rose-100 hover:bg-rose-200 text-[#5e0b25] transition cursor-pointer">→ ' + escapeHtml(nextStatus) + '</button>'
+                    : '') +
+                '</div>' +
+
+                '<div class="flex items-center gap-2">' +
+                  (balance > 0
+                    ? '<button type="button" data-action="abono" data-id="' + escapeHtml(o.id) + '" class="px-3.5 py-2 rounded-2xl text-xs font-bold bg-[#881337]/10 hover:bg-[#881337]/20 text-[#6b0f2b] transition cursor-pointer">+ Abono</button>'
+                    : '') +
+                  (hasPhone
+                    ? '<a href="' + escapeHtml(waUrl) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-bold bg-[#5e0b25] hover:bg-[#4a071c] text-white shadow-xs transition">' +
+                        '<svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.016-1.313-4.984-4.359-5.141-4.563-.156-.203-1.234-1.641-1.234-3.125s.781-2.219 1.063-2.516c.281-.297.609-.375.813-.375s.406.016.578.016c.188 0 .438-.078.688.516.25.609.859 2.094.938 2.25.078.156.125.344.031.547-.094.203-.156.328-.313.516-.156.188-.328.406-.469.547-.156.156-.313.328-.141.625.172.297.766 1.266 1.656 2.047 1.141 1.016 2.094 1.328 2.406 1.484.297.141.484.125.656-.078.188-.203.766-.891.969-1.203.203-.297.406-.25.688-.156.281.109 1.797.844 2.109 1 .313.156.516.234.594.359.078.125.078.734-.172 1.438z"/></svg>' +
+                        '<span>WhatsApp</span>' +
+                      '</a>'
+                    : '<span class="text-[11px] text-rose-400 px-2">Sin WhatsApp</span>') +
+                '</div>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      function getSupplierGroups() {
+        var includeInTransit = state.supplierScope === 'Por pedir y en camino';
+        var map = {};
+
+        state.orders.forEach(function (o) {
+          var matches = o.estado === 'Por pedir' || (includeInTransit && o.estado === 'Pedido a proveedor');
+          if (!matches) return;
+
+          var prodClean = (o.producto || '').trim();
+          var varClean = (o.variante || '').trim();
+          var key = prodClean.toLowerCase() + '||' + varClean.toLowerCase();
+
+          if (!map[key]) {
+            map[key] = {
+              key: key,
+              producto: prodClean || 'Sin nombre',
+              variante: varClean,
+              totalUnits: 0,
+              estimatedTotal: 0,
+              clients: [],
+              orderIds: [],
+              hasPorPedir: false
+            };
+          }
+
+          var qty = Number(o.cantidad) || 0;
+          map[key].totalUnits += qty;
+          map[key].estimatedTotal += calcOrderTotal(o);
+          map[key].clients.push(o.cliente + ' (' + qty + ')');
+          map[key].orderIds.push(o.id);
+          if (o.estado === 'Por pedir') map[key].hasPorPedir = true;
+        });
+
+        return Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) {
+          return b.totalUnits - a.totalUnits;
+        });
+      }
+
+      function renderSupplierSummary() {
+        var container = document.getElementById('supplierList');
+        var groups = getSupplierGroups();
+
+        if (groups.length === 0) {
+          container.innerHTML =
+            '<div class="bg-white/80 rounded-3xl border border-dashed border-rose-300 p-8 text-center">' +
+              '<p class="text-sm font-bold text-[#5e0b25]">No hay artículos pendientes en este resumen</p>' +
+              '<p class="text-xs text-rose-900/60 mt-1">Cuando tengas encargos en estado "Por pedir", aparecerán agrupados aquí.</p>' +
+            '</div>';
+          return;
+        }
+
+        container.innerHTML = groups.map(function (g) {
+          return (
+            '<div class="bg-white/90 backdrop-blur-sm rounded-3xl border border-rose-200/90 p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+              '<div class="flex items-start gap-3.5 min-w-0">' +
+                '<div class="w-12 h-12 rounded-2xl bg-[#5e0b25] text-rose-100 flex flex-col items-center justify-center shrink-0">' +
+                  '<span class="text-lg font-extrabold leading-none">' + g.totalUnits + '</span>' +
+                  '<span class="text-[10px] uppercase tracking-wider text-rose-200">uds</span>' +
+                '</div>' +
+                '<div class="min-w-0">' +
+                  '<h3 class="text-sm sm:text-base font-bold text-[#4a071c]">' + escapeHtml(g.producto) + '</h3>' +
+                  '<p class="text-xs font-semibold text-[#881337] mt-0.5">' + (g.variante ? escapeHtml(g.variante) : 'Sin variante especificada') + '</p>' +
+                  '<p class="text-xs text-rose-900/65 mt-1">Clientes: ' + escapeHtml(g.clients.join(', ')) + '</p>' +
+                '</div>' +
+              '</div>' +
+              '<div class="flex items-center justify-between sm:justify-end gap-3 border-t sm:border-t-0 border-rose-100 pt-2.5 sm:pt-0">' +
+                '<div class="text-left sm:text-right">' +
+                  '<span class="block text-[11px] text-rose-800/55">Valor venta</span>' +
+                  '<span class="text-sm font-bold text-[#4a071c]">' + formatUSD(g.estimatedTotal) + '</span>' +
+                '</div>' +
+                (g.hasPorPedir
+                  ? '<button type="button" data-action="mark-group-ordered" data-ids="' + escapeHtml(g.orderIds.join(',')) + '" class="px-3.5 py-2 rounded-2xl text-xs font-bold bg-rose-100 hover:bg-rose-200 text-[#5e0b25] transition cursor-pointer shrink-0">Marcar pedido</button>'
+                  : '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100/60 text-rose-700">En camino</span>') +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function renderAll() {
+        updateKPIs();
+        renderOrders();
+        renderSupplierSummary();
+      }
+
+      function setActiveTab(tab) {
+        state.activeTab = tab;
+        var btnOrders = document.getElementById('tabBtnOrders');
+        var btnSupplier = document.getElementById('tabBtnSupplier');
+        var viewOrders = document.getElementById('viewOrders');
+        var viewSupplier = document.getElementById('viewSupplier');
+
+        if (tab === 'orders') {
+          btnOrders.className = 'flex-1 py-2.5 px-4 rounded-full text-sm font-semibold transition flex items-center justify-center gap-2 bg-[#5e0b25] text-white shadow-sm cursor-pointer';
+          btnSupplier.className = 'flex-1 py-2.5 px-4 rounded-full text-sm font-semibold transition flex items-center justify-center gap-2 text-[#5e0b25] hover:bg-white/50 cursor-pointer';
+          btnOrders.setAttribute('aria-selected', 'true');
+          btnSupplier.setAttribute('aria-selected', 'false');
+          viewOrders.classList.remove('hidden');
+          viewSupplier.classList.add('hidden');
+        } else {
+          btnSupplier.className = 'flex-1 py-2.5 px-4 rounded-full text-sm font-semibold transition flex items-center justify-center gap-2 bg-[#5e0b25] text-white shadow-sm cursor-pointer';
+          btnOrders.className = 'flex-1 py-2.5 px-4 rounded-full text-sm font-semibold transition flex items-center justify-center gap-2 text-[#5e0b25] hover:bg-white/50 cursor-pointer';
+          btnSupplier.setAttribute('aria-selected', 'true');
+          btnOrders.setAttribute('aria-selected', 'false');
+          viewSupplier.classList.remove('hidden');
+          viewOrders.classList.add('hidden');
+        }
+      }
+
+      function syncFilterPills() {
+        document.getElementById('statusFilter').value = state.statusFilter;
+        var pills = document.querySelectorAll('.filter-pill');
+        pills.forEach(function (pill) {
+          var val = pill.getAttribute('data-filter');
+          if (val === state.statusFilter) {
+            pill.className = 'filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#5e0b25] text-white shrink-0 cursor-pointer transition';
+          } else {
+            pill.className = 'filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-rose-100/80 text-[#5e0b25] hover:bg-rose-200/80 shrink-0 cursor-pointer transition';
+          }
+        });
+      }
+
+      function updateLiveTotals() {
+        var qty = Math.max(0, Number(document.getElementById('fieldCantidad').value) || 0);
+        var price = Math.max(0, Number(document.getElementById('fieldPrecio').value) || 0);
+        var abono = Math.max(0, Number(document.getElementById('fieldAbono').value) || 0);
+        var total = qty * price;
+        var balance = Math.max(0, total - abono);
+
+        document.getElementById('liveTotal').textContent = formatUSD(total);
+        document.getElementById('liveBalance').textContent = formatUSD(balance);
+      }
+
+      function openOrderModal(order) {
+        var modal = document.getElementById('orderModal');
+        var title = document.getElementById('orderModalTitle');
+        document.getElementById('orderForm').reset();
+
+        if (order) {
+          title.textContent = 'Editar Encargo';
+          document.getElementById('fieldId').value = order.id;
+          document.getElementById('fieldCliente').value = order.cliente || '';
+          document.getElementById('fieldTelefono').value = order.telefono || '';
+          document.getElementById('fieldProducto').value = order.producto || '';
+          document.getElementById('fieldVariante').value = order.variante || '';
+          document.getElementById('fieldCantidad').value = order.cantidad || 1;
+          document.getElementById('fieldPrecio').value = order.precioUnitario || 0;
+          document.getElementById('fieldAbono').value = order.abono || 0;
+          document.getElementById('fieldFecha').value = order.fecha || getTodayISO();
+          document.getElementById('fieldEstado').value = order.estado || 'Por pedir';
+        } else {
+          title.textContent = 'Nuevo Encargo Bajo Pedido';
+          document.getElementById('fieldId').value = '';
+          document.getElementById('fieldCantidad').value = 1;
+          document.getElementById('fieldAbono').value = 0;
+          document.getElementById('fieldFecha').value = getTodayISO();
+          document.getElementById('fieldEstado').value = 'Por pedir';
+        }
+
+        updateLiveTotals();
+        modal.classList.remove('hidden');
+        document.getElementById('fieldCliente').focus();
+      }
+
+      function closeOrderModal() {
+        document.getElementById('orderModal').classList.add('hidden');
+      }
+
+      function openAbonoModal(order) {
+        var balance = calcOrderBalance(order);
+        document.getElementById('abonoOrderId').value = order.id;
+        document.getElementById('abonoClientLabel').textContent = order.cliente;
+        document.getElementById('abonoProductLabel').textContent = order.cantidad + 'x ' + order.producto + (order.variante ? ' (' + order.variante + ')' : '');
+        document.getElementById('abonoCurrentBalance').textContent = formatUSD(balance);
+        document.getElementById('abonoExtraInput').value = '';
+        document.getElementById('abonoExtraInput').setAttribute('data-max-balance', balance.toFixed(2));
+        document.getElementById('abonoModal').classList.remove('hidden');
+        document.getElementById('abonoExtraInput').focus();
+      }
+
+      function closeAbonoModal() {
+        document.getElementById('abonoModal').classList.add('hidden');
+      }
+
+      function copyTextToClipboard(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast('Lista copiada al portapapeles');
+          }).catch(function () {
+            fallbackCopy(text);
+          });
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Lista copiada al portapapeles');
+        } catch (err) {
+          showToast('No se pudo copiar automáticamente');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function exportBackup() {
+        var payload = {
+          app: 'BajoPedido',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          orders: state.orders
+        };
+        var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'respaldo-bajo-pedido-' + getTodayISO() + '.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Respaldo descargado');
+      }
+
+      function handleBackupFile(file) {
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (e) {
+          try {
+            var data = JSON.parse(e.target.result);
+            var incoming = Array.isArray(data) ? data : (data && Array.isArray(data.orders) ? data.orders : null);
+            if (!incoming) {
+              showToast('El archivo no tiene un formato válido');
+              return;
+            }
+            openConfirm(
+              'Cargar respaldo',
+              'Se encontraron ' + incoming.length + ' encargos en el archivo. ¿Deseas reemplazar los datos actuales con este respaldo?',
+              'Cargar respaldo',
+              'bg-[#5e0b25] hover:bg-[#4a071c]',
+              function () {
+                state.orders = incoming;
+                saveOrders();
+                renderAll();
+                showToast('Respaldo cargado (' + incoming.length + ' encargos)');
+              }
+            );
+          } catch (err) {
+            showToast('Error al leer el archivo JSON');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function bindEvents() {
+        document.getElementById('tabBtnOrders').addEventListener('click', function () {
+          setActiveTab('orders');
+        });
+        document.getElementById('tabBtnSupplier').addEventListener('click', function () {
+          setActiveTab('supplier');
+        });
+
+        document.getElementById('searchInput').addEventListener('input', function (e) {
+          state.search = e.target.value;
+          renderOrders();
+        });
+
+        document.getElementById('statusFilter').addEventListener('change', function (e) {
+          state.statusFilter = e.target.value;
+          syncFilterPills();
+          renderOrders();
+        });
+
+        document.getElementById('quickFilterPills').addEventListener('click', function (e) {
+          var btn = e.target.closest('.filter-pill');
+          if (!btn) return;
+          state.statusFilter = btn.getAttribute('data-filter');
+          syncFilterPills();
+          renderOrders();
+        });
+
+        document.getElementById('supplierScopeSelect').addEventListener('change', function (e) {
+          state.supplierScope = e.target.value;
+          renderSupplierSummary();
+        });
+
+        document.getElementById('btnCopySupplierList').addEventListener('click', function () {
+          var groups = getSupplierGroups();
+          if (groups.length === 0) {
+            showToast('No hay artículos para copiar');
+            return;
+          }
+          var lines = ['*PEDIDO AL PROVEEDOR (' + getTodayISO() + ')*', ''];
+          groups.forEach(function (g) {
+            lines.push('• ' + g.totalUnits + 'x ' + g.producto + (g.variante ? ' (' + g.variante + ')' : ''));
+          });
+          copyTextToClipboard(lines.join('\n'));
+        });
+
+        document.getElementById('btnOpenNewOrder').addEventListener('click', function () {
+          openOrderModal(null);
+        });
+        document.getElementById('btnCloseOrderModal').addEventListener('click', closeOrderModal);
+        document.getElementById('btnCancelOrderModal').addEventListener('click', closeOrderModal);
+
+        ['fieldCantidad', 'fieldPrecio', 'fieldAbono'].forEach(function (id) {
+          document.getElementById(id).addEventListener('input', updateLiveTotals);
+        });
+
+        document.getElementById('orderForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var id = document.getElementById('fieldId').value;
+          var payload = {
+            id: id || generateId(),
+            cliente: document.getElementById('fieldCliente').value.trim(),
+            telefono: document.getElementById('fieldTelefono').value.trim(),
+            producto: document.getElementById('fieldProducto').value.trim(),
+            variante: document.getElementById('fieldVariante').value.trim(),
+            cantidad: Math.max(1, parseInt(document.getElementById('fieldCantidad').value, 10) || 1),
+            precioUnitario: Math.max(0, parseFloat(document.getElementById('fieldPrecio').value) || 0),
+            abono: Math.max(0, parseFloat(document.getElementById('fieldAbono').value) || 0),
+            fecha: document.getElementById('fieldFecha').value || getTodayISO(),
+            estado: document.getElementById('fieldEstado').value
+          };
+
+          if (id) {
+            var idx = state.orders.findIndex(function (o) { return o.id === id; });
+            if (idx !== -1) state.orders[idx] = payload;
+            showToast('Encargo actualizado');
+          } else {
+            state.orders.unshift(payload);
+            showToast('Encargo guardado');
+          }
+
+          saveOrders();
+          renderAll();
+          closeOrderModal();
+        });
+
+        document.getElementById('ordersList').addEventListener('click', function (e) {
+          var btn = e.target.closest('button[data-action]');
+          if (!btn) return;
+          var action = btn.getAttribute('data-action');
+          var id = btn.getAttribute('data-id');
+          var order = state.orders.find(function (o) { return o.id === id; });
+          if (!order) return;
+
+          if (action === 'edit') {
+            openOrderModal(order);
+          } else if (action === 'delete') {
+            openConfirm(
+              'Eliminar encargo',
+              '¿Seguro que deseas eliminar el encargo de ' + order.cliente + ' (' + order.producto + ')?',
+              'Eliminar',
+              'bg-[#5e0b25] hover:bg-[#4a071c]',
+              function () {
+                state.orders = state.orders.filter(function (o) { return o.id !== id; });
+                saveOrders();
+                renderAll();
+                showToast('Encargo eliminado');
+              }
+            );
+          } else if (action === 'next-status') {
+            var next = getNextStatus(order.estado);
+            if (next) {
+              order.estado = next;
+              saveOrders();
+              renderAll();
+              showToast('Estado cambiado a "' + next + '"');
+            }
+          } else if (action === 'abono') {
+            openAbonoModal(order);
+          }
+        });
+
+        document.getElementById('ordersList').addEventListener('change', function (e) {
+          var sel = e.target.closest('select[data-action="status-select"]');
+          if (!sel) return;
+          var id = sel.getAttribute('data-id');
+          var order = state.orders.find(function (o) { return o.id === id; });
+          if (!order) return;
+          order.estado = sel.value;
+          saveOrders();
+          renderAll();
+          showToast('Estado actualizado');
+        });
+
+        document.getElementById('supplierList').addEventListener('click', function (e) {
+          var btn = e.target.closest('button[data-action="mark-group-ordered"]');
+          if (!btn) return;
+          var ids = (btn.getAttribute('data-ids') || '').split(',');
+          var updated = 0;
+          state.orders.forEach(function (o) {
+            if (ids.indexOf(o.id) !== -1 && o.estado === 'Por pedir') {
+              o.estado = 'Pedido a proveedor';
+              updated++;
+            }
+          });
+          if (updated > 0) {
+            saveOrders();
+            renderAll();
+            showToast('Marcado como "Pedido a proveedor"');
+          }
+        });
+
+        document.getElementById('btnCloseAbonoModal').addEventListener('click', closeAbonoModal);
+        document.getElementById('btnCancelAbonoModal').addEventListener('click', closeAbonoModal);
+        document.getElementById('btnFillFullBalance').addEventListener('click', function () {
+          var input = document.getElementById('abonoExtraInput');
+          input.value = input.getAttribute('data-max-balance') || '0';
+        });
+        document.getElementById('abonoForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var id = document.getElementById('abonoOrderId').value;
+          var extra = Math.max(0, parseFloat(document.getElementById('abonoExtraInput').value) || 0);
+          var order = state.orders.find(function (o) { return o.id === id; });
+          if (!order || extra <= 0) return;
+          order.abono = (Number(order.abono) || 0) + extra;
+          saveOrders();
+          renderAll();
+          closeAbonoModal();
+          showToast('Abono de ' + formatUSD(extra) + ' registrado');
+        });
+
+        document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirm);
+        document.getElementById('btnConfirmOk').addEventListener('click', function () {
+          var cb = confirmCallback;
+          closeConfirm();
+          if (typeof cb === 'function') cb();
+        });
+
+        document.getElementById('btnExportBackup').addEventListener('click', exportBackup);
+        document.getElementById('btnImportBackup').addEventListener('click', function () {
+          var fileInput = document.getElementById('backupFileInput');
+          fileInput.value = '';
+          fileInput.click();
+        });
+        document.getElementById('backupFileInput').addEventListener('change', function (e) {
+          if (e.target.files && e.target.files[0]) {
+            handleBackupFile(e.target.files[0]);
+          }
+        });
+      }
+
+      loadOrders();
+      bindEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
