@@ -1439,12 +1439,20 @@
           </div>
         </div>
 
-        <div id="quickFilterPills" class="pills-row">
-          <button type="button" data-filter="Todos" class="filter-pill active">Todos</button>
-          <button type="button" data-filter="Por pedir" class="filter-pill">Por pedir</button>
-          <button type="button" data-filter="Pedido a proveedor" class="filter-pill">Pedido a proveedor</button>
-          <button type="button" data-filter="Listo para entregar" class="filter-pill">Listo para entregar</button>
-          <button type="button" data-filter="Entregado" class="filter-pill">Entregado</button>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+          <div id="quickFilterPills" class="pills-row" style="flex:1;">
+            <button type="button" data-filter="Todos" class="filter-pill active">Todos</button>
+            <button type="button" data-filter="Por pedir" class="filter-pill">Por pedir</button>
+            <button type="button" data-filter="Pedido a proveedor" class="filter-pill">Pedido a proveedor</button>
+            <button type="button" data-filter="Listo para entregar" class="filter-pill">Listo para entregar</button>
+            <button type="button" data-filter="Entregado" class="filter-pill">Entregado</button>
+          </div>
+          <button id="btnDownloadAllOrdersPng" type="button" class="btn-soft" style="display:inline-flex;align-items:center;gap:0.375rem;flex-shrink:0;" title="Descargar todos los pedidos visibles en una imagen">
+            <svg style="width:0.875rem;height:0.875rem;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+            <span>Descargar todos</span>
+          </button>
         </div>
       </div>
 
@@ -1470,6 +1478,12 @@
             </svg>
             <span>Copiar lista</span>
           </button>
+          <button id="btnDownloadSupplierPng" type="button" class="btn-soft" style="display:inline-flex;align-items:center;gap:0.375rem;">
+            <svg style="width:1rem;height:1rem;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+            <span>Descargar imagen</span>
+          </button>
         </div>
       </div>
 
@@ -1482,6 +1496,8 @@
   <footer class="container app-footer">
     <p>Desarrollado por <span class="footer-brand">Ari Code</span> · Guardado local offline</p>
     <div class="footer-links">
+      <button id="btnOpenSupabase" type="button" class="btn-link">Supabase (<span id="sbStatusLabel">Offline</span>)</button>
+      <span aria-hidden="true">·</span>
       <button id="btnExportBackup" type="button" class="btn-link">Exportar Respaldo (.json)</button>
       <span aria-hidden="true">·</span>
       <button id="btnImportBackup" type="button" class="btn-link">Cargar Respaldo</button>
@@ -1626,6 +1642,45 @@
       <div class="modal-body" style="align-items: center;">
         <img id="photoModalImg" src="" alt="Foto del producto" class="photo-lightbox-img" />
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Configurar Supabase -->
+  <div id="supabaseModal" class="modal-backdrop centered hidden" role="dialog" aria-modal="true" aria-labelledby="supabaseModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="supabaseModalTitle" class="modal-title">Conectar Base de Datos Supabase</h3>
+        <button id="btnCloseSupabaseModal" type="button" aria-label="Cerrar" class="btn-close">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="supabaseForm" class="modal-body">
+        <p style="font-size:0.8125rem;color:rgba(136,19,55,0.85);">
+          Guarda tus encargos en tu proyecto de <strong>Supabase</strong> automáticamente cuando tengas internet, manteniendo copia local para trabajar sin conexión.
+        </p>
+        <div>
+          <label for="sbUrl" class="field-label">Project URL</label>
+          <input id="sbUrl" type="url" placeholder="https://tuproyecto.supabase.co" class="input-field" />
+        </div>
+        <div>
+          <label for="sbKey" class="field-label">Anon / Public Key</label>
+          <input id="sbKey" type="text" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="input-field" />
+        </div>
+        <div>
+          <label for="sbTable" class="field-label">Nombre de la tabla</label>
+          <input id="sbTable" type="text" value="encargos" placeholder="encargos" class="input-field" />
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+          <button id="btnCopySql" type="button" class="btn-soft">Copiar SQL de tabla</button>
+          <button id="btnSyncNow" type="button" class="btn-soft">Sincronizar ahora</button>
+        </div>
+        <div class="modal-actions">
+          <button id="btnDisconnectSupabase" type="button" class="btn-cancel">Desconectar</button>
+          <button type="submit" class="btn-submit">Guardar y Conectar</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1913,8 +1968,7 @@
         return STATUSES[idx + 1];
       }
 
-      function renderOrders() {
-        var container = document.getElementById('ordersList');
+      function getFilteredOrders() {
         var q = state.search.trim().toLowerCase();
         var filter = state.statusFilter;
 
@@ -1935,6 +1989,13 @@
           if (a.estado !== 'Entregado' && b.estado === 'Entregado') return -1;
           return (b.fecha || '').localeCompare(a.fecha || '');
         });
+
+        return filtered;
+      }
+
+      function renderOrders() {
+        var container = document.getElementById('ordersList');
+        var filtered = getFilteredOrders();
 
         var paginationEl = document.getElementById('ordersPagination');
 
@@ -2051,6 +2112,7 @@
                   (balance > 0
                     ? '<button type="button" data-action="abono" data-id="' + escapeHtml(o.id) + '" class="btn-abono">+ Abono</button>'
                     : '') +
+                  '<button type="button" data-action="download-card" data-id="' + escapeHtml(o.id) + '" class="btn-soft" title="Descargar ficha en imagen para WhatsApp">Descargar</button>' +
                   '<button type="button" data-action="copy-msg" data-id="' + escapeHtml(o.id) + '" class="btn-soft" title="Copiar mensaje para enviar luego">Copiar msj</button>' +
                   (hasPhone
                     ? '<a href="' + escapeHtml(waUrl) + '" data-action="wa-link" data-id="' + escapeHtml(o.id) + '" target="_blank" rel="noopener noreferrer" class="btn-wa">' +
@@ -2114,7 +2176,8 @@
                 estimatedTotal: 0,
                 clients: [],
                 orderIds: [],
-                hasPorPedir: false
+                hasPorPedir: false,
+                foto: ''
               };
             }
 
@@ -2127,6 +2190,7 @@
               map[key].orderIds.push(o.id);
             }
             if (o.estado === 'Por pedir') map[key].hasPorPedir = true;
+            if (!map[key].foto && it.foto) map[key].foto = it.foto;
           });
         });
 
@@ -2428,6 +2492,500 @@
         document.body.removeChild(ta);
       }
 
+      function loadImageAsync(src) {
+        return new Promise(function (resolve) {
+          if (!src) { resolve(null); return; }
+          var img = new Image();
+          img.onload = function () { resolve(img); };
+          img.onerror = function () { resolve(null); };
+          img.src = src;
+        });
+      }
+
+      function drawRoundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function triggerPngDownload(canvas, filename) {
+        try {
+          var url = canvas.toDataURL('image/png');
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          showToast('Imagen descargada para WhatsApp');
+        } catch (err) {
+          showToast('No se pudo generar la imagen');
+        }
+      }
+
+      function slugify(str) {
+        return String(str || 'pedido')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '') || 'pedido';
+      }
+
+      function downloadOrderImage(order) {
+        var items = getOrderItems(order);
+        Promise.all(items.map(function (it) { return loadImageAsync(it.foto); })).then(function (imgs) {
+          var width = 760;
+          var pad = 28;
+          var headerH = 112;
+          var rowH = 116;
+          var footerH = 104;
+          var height = pad + headerH + 16 + (items.length * (rowH + 12)) + footerH + pad;
+
+          var canvas = document.createElement('canvas');
+          var scale = 2;
+          canvas.width = width * scale;
+          canvas.height = height * scale;
+          var ctx = canvas.getContext('2d');
+          ctx.scale(scale, scale);
+
+          // Background rosado
+          ctx.fillStyle = '#ffe4e6';
+          ctx.fillRect(0, 0, width, height);
+
+          // Main card
+          drawRoundRect(ctx, pad, pad, width - pad * 2, height - pad * 2, 24);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#fecdd3';
+          ctx.stroke();
+
+          // Wine header
+          drawRoundRect(ctx, pad, pad, width - pad * 2, headerH, 24);
+          ctx.fillStyle = '#5e0b25';
+          ctx.fill();
+          ctx.fillRect(pad, pad + headerH - 24, width - pad * 2, 24);
+
+          ctx.fillStyle = '#fecdd3';
+          ctx.font = 'bold 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+          ctx.fillText('FICHA DE PEDIDO · ' + String(order.estado || '').toUpperCase(), pad + 24, pad + 34);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 26px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+          ctx.fillText(String(order.cliente || 'Cliente'), pad + 24, pad + 68);
+
+          ctx.fillStyle = '#fda4af';
+          ctx.font = '500 14px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+          ctx.fillText((order.fecha || '') + (order.telefono ? '  ·  WhatsApp: ' + order.telefono : ''), pad + 24, pad + 94);
+
+          // Items
+          var y = pad + headerH + 18;
+          items.forEach(function (it, idx) {
+            var cardX = pad + 20;
+            var cardW = width - (pad + 20) * 2;
+            drawRoundRect(ctx, cardX, y, cardW, rowH, 16);
+            ctx.fillStyle = '#fff1f2';
+            ctx.fill();
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = '#fecdd3';
+            ctx.stroke();
+
+            var img = imgs[idx];
+            var textX = cardX + 16;
+            if (img) {
+              var thumbSize = 84;
+              var thumbX = cardX + 16;
+              var thumbY = y + (rowH - thumbSize) / 2;
+              ctx.save();
+              drawRoundRect(ctx, thumbX, thumbY, thumbSize, thumbSize, 12);
+              ctx.clip();
+              ctx.drawImage(img, thumbX, thumbY, thumbSize, thumbSize);
+              ctx.restore();
+              drawRoundRect(ctx, thumbX, thumbY, thumbSize, thumbSize, 12);
+              ctx.strokeStyle = '#fda4af';
+              ctx.stroke();
+              textX = thumbX + thumbSize + 16;
+            }
+
+            ctx.fillStyle = '#4a071c';
+            ctx.font = 'bold 19px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+            ctx.fillText(it.cantidad + 'x  ' + (it.producto || ''), textX, y + 42);
+
+            ctx.fillStyle = '#881337';
+            ctx.font = '500 15px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+            ctx.fillText(it.variante ? 'Variante: ' + it.variante : 'Sin variante especificada', textX, y + 68);
+
+            var lineTotal = (Number(it.cantidad) || 0) * (Number(it.precioUnitario) || 0);
+            ctx.fillStyle = '#5e0b25';
+            ctx.font = 'bold 18px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+            var priceText = formatUSD(lineTotal);
+            var priceW = ctx.measureText(priceText).width;
+            ctx.fillText(priceText, cardX + cardW - priceW - 18, y + 62);
+
+            y += rowH + 12;
+          });
+
+          // Totals footer
+          var total = calcOrderTotal(order);
+          var balance = calcOrderBalance(order);
+          var footY = y + 8;
+          ctx.fillStyle = '#881337';
+          ctx.font = 'bold 14px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+          ctx.fillText('Total: ' + formatUSD(total) + '   |   Abonado: ' + formatUSD(order.abono), pad + 24, footY + 26);
+
+          ctx.fillStyle = '#5e0b25';
+          ctx.font = 'bold 20px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+          ctx.fillText(balance > 0 ? 'Pendiente: ' + formatUSD(balance) : 'Estado de pago: PAGADO', pad + 24, footY + 56);
+
+          ctx.fillStyle = '#be185d';
+          ctx.font = '600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+          var brandTxt = 'Ari Code';
+          var bw = ctx.measureText(brandTxt).width;
+          ctx.fillText(brandTxt, width - pad - 24 - bw, footY + 56);
+
+          triggerPngDownload(canvas, 'pedido-' + slugify(order.cliente) + '-' + (order.fecha || getTodayISO()) + '.png');
+        });
+      }
+
+      function downloadSupplierImage() {
+        var groups = getSupplierGroups();
+        if (groups.length === 0) {
+          showToast('No hay artículos para descargar');
+          return;
+        }
+        Promise.all(groups.map(function (g) { return loadImageAsync(g.foto); })).then(function (imgs) {
+          var width = 760;
+          var pad = 28;
+          var headerH = 96;
+          var rowH = 112;
+          var footerH = 54;
+          var height = pad + headerH + 16 + (groups.length * (rowH + 12)) + footerH + pad;
+
+          var canvas = document.createElement('canvas');
+          var scale = 2;
+          canvas.width = width * scale;
+          canvas.height = height * scale;
+          var ctx = canvas.getContext('2d');
+          ctx.scale(scale, scale);
+
+          ctx.fillStyle = '#ffe4e6';
+          ctx.fillRect(0, 0, width, height);
+
+          drawRoundRect(ctx, pad, pad, width - pad * 2, height - pad * 2, 24);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#fecdd3';
+          ctx.stroke();
+
+          drawRoundRect(ctx, pad, pad, width - pad * 2, headerH, 24);
+          ctx.fillStyle = '#5e0b25';
+          ctx.fill();
+          ctx.fillRect(pad, pad + headerH - 24, width - pad * 2, 24);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 24px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+          ctx.fillText('LISTA PARA PEDIR AL PROVEEDOR', pad + 24, pad + 44);
+
+          ctx.fillStyle = '#fecdd3';
+          ctx.font = '500 14px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+          ctx.fillText('Fecha: ' + getTodayISO() + '  ·  ' + state.supplierScope, pad + 24, pad + 72);
+
+          var y = pad + headerH + 18;
+          groups.forEach(function (g, idx) {
+            var cardX = pad + 20;
+            var cardW = width - (pad + 20) * 2;
+            drawRoundRect(ctx, cardX, y, cardW, rowH, 16);
+            ctx.fillStyle = '#fff1f2';
+            ctx.fill();
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = '#fecdd3';
+            ctx.stroke();
+
+            var textX = cardX + 16;
+            var img = imgs[idx];
+            if (img) {
+              var thumbSize = 80;
+              var thumbX = cardX + 16;
+              var thumbY = y + (rowH - thumbSize) / 2;
+              ctx.save();
+              drawRoundRect(ctx, thumbX, thumbY, thumbSize, thumbSize, 12);
+              ctx.clip();
+              ctx.drawImage(img, thumbX, thumbY, thumbSize, thumbSize);
+              ctx.restore();
+              textX = thumbX + thumbSize + 16;
+            }
+
+            ctx.fillStyle = '#5e0b25';
+            ctx.font = 'bold 20px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+            ctx.fillText(g.totalUnits + ' uds  ·  ' + g.producto, textX, y + 38);
+
+            ctx.fillStyle = '#881337';
+            ctx.font = '600 14px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+            ctx.fillText(g.variante ? 'Variante: ' + g.variante : 'Sin variante', textX, y + 62);
+
+            ctx.fillStyle = '#9f1239';
+            ctx.font = '500 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+            ctx.fillText('Clientes: ' + g.clients.join(', '), textX, y + 86);
+
+            y += rowH + 12;
+          });
+
+          ctx.fillStyle = '#be185d';
+          ctx.font = '600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+          ctx.fillText('Bajo Pedido · Desarrollado por Ari Code', pad + 24, y + 26);
+
+          triggerPngDownload(canvas, 'lista-proveedor-' + getTodayISO() + '.png');
+        });
+      }
+
+      function downloadAllOrdersImage() {
+        var orders = getFilteredOrders();
+        if (orders.length === 0) {
+          showToast('No hay pedidos disponibles para descargar');
+          return;
+        }
+        var allItemRequests = [];
+        orders.forEach(function (o, oIdx) {
+          getOrderItems(o).forEach(function (it, iIdx) {
+            allItemRequests.push({ oIdx: oIdx, iIdx: iIdx, foto: it.foto });
+          });
+        });
+
+        Promise.all(allItemRequests.map(function (req) { return loadImageAsync(req.foto); })).then(function (loadedImgs) {
+          var imgMap = {};
+          allItemRequests.forEach(function (req, idx) {
+            imgMap[req.oIdx + '_' + req.iIdx] = loadedImgs[idx];
+          });
+
+          var width = 760;
+          var pad = 28;
+          var headerH = 92;
+          var itemH = 74;
+          var orderHeadH = 44;
+          var orderFootH = 34;
+          var footerH = 46;
+
+          var totalBodyH = 0;
+          orders.forEach(function (o) {
+            var count = getOrderItems(o).length;
+            totalBodyH += orderHeadH + (count * itemH) + orderFootH + 14;
+          });
+
+          var height = pad + headerH + 16 + totalBodyH + footerH + pad;
+          var canvas = document.createElement('canvas');
+          var scale = 2;
+          canvas.width = width * scale;
+          canvas.height = height * scale;
+          var ctx = canvas.getContext('2d');
+          ctx.scale(scale, scale);
+
+          ctx.fillStyle = '#ffe4e6';
+          ctx.fillRect(0, 0, width, height);
+
+          drawRoundRect(ctx, pad, pad, width - pad * 2, height - pad * 2, 24);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#fecdd3';
+          ctx.stroke();
+
+          drawRoundRect(ctx, pad, pad, width - pad * 2, headerH, 24);
+          ctx.fillStyle = '#5e0b25';
+          ctx.fill();
+          ctx.fillRect(pad, pad + headerH - 24, width - pad * 2, 24);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 23px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+          ctx.fillText('TODOS LOS PEDIDOS (' + orders.length + ')', pad + 24, pad + 42);
+
+          ctx.fillStyle = '#fecdd3';
+          ctx.font = '500 14px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+          ctx.fillText('Fecha: ' + getTodayISO() + '  ·  Filtro: ' + state.statusFilter, pad + 24, pad + 70);
+
+          var y = pad + headerH + 18;
+          orders.forEach(function (o, oIdx) {
+            var items = getOrderItems(o);
+            var cardX = pad + 20;
+            var cardW = width - (pad + 20) * 2;
+            var cardH = orderHeadH + (items.length * itemH) + orderFootH;
+
+            drawRoundRect(ctx, cardX, y, cardW, cardH, 16);
+            ctx.fillStyle = '#fff1f2';
+            ctx.fill();
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = '#fecdd3';
+            ctx.stroke();
+
+            ctx.fillStyle = '#5e0b25';
+            ctx.font = 'bold 17px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+            ctx.fillText(String(o.cliente || 'Cliente'), cardX + 16, y + 28);
+
+            ctx.fillStyle = '#881337';
+            ctx.font = '600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+            var stTxt = String(o.estado || '') + (o.fecha ? '  ·  ' + o.fecha : '');
+            var stW = ctx.measureText(stTxt).width;
+            ctx.fillText(stTxt, cardX + cardW - stW - 16, y + 28);
+
+            var iy = y + orderHeadH;
+            items.forEach(function (it, iIdx) {
+              var img = imgMap[oIdx + '_' + iIdx];
+              var textX = cardX + 16;
+              if (img) {
+                var ts = 54;
+                var ty = iy + 8;
+                ctx.save();
+                drawRoundRect(ctx, cardX + 16, ty, ts, ts, 10);
+                ctx.clip();
+                ctx.drawImage(img, cardX + 16, ty, ts, ts);
+                ctx.restore();
+                textX = cardX + 16 + ts + 12;
+              }
+              ctx.fillStyle = '#4a071c';
+              ctx.font = 'bold 15px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+              ctx.fillText(it.cantidad + 'x ' + (it.producto || ''), textX, iy + 28);
+
+              ctx.fillStyle = '#9f1239';
+              ctx.font = '500 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+              ctx.fillText(it.variante ? 'Variante: ' + it.variante : 'Sin variante', textX, iy + 50);
+
+              var lineTotal = (Number(it.cantidad) || 0) * (Number(it.precioUnitario) || 0);
+              var ltTxt = formatUSD(lineTotal);
+              ctx.fillStyle = '#5e0b25';
+              ctx.font = 'bold 14px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+              var ltW = ctx.measureText(ltTxt).width;
+              ctx.fillText(ltTxt, cardX + cardW - ltW - 16, iy + 38);
+
+              iy += itemH;
+            });
+
+            var bal = calcOrderBalance(o);
+            ctx.fillStyle = '#6b0f2b';
+            ctx.font = 'bold 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+            ctx.fillText('Total: ' + formatUSD(calcOrderTotal(o)) + '  ·  ' + (bal > 0 ? 'Pendiente: ' + formatUSD(bal) : 'PAGADO'), cardX + 16, iy + 20);
+
+            y += cardH + 14;
+          });
+
+          ctx.fillStyle = '#be185d';
+          ctx.font = '600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+          ctx.fillText('Bajo Pedido · Desarrollado por Ari Code', pad + 24, y + 20);
+
+          triggerPngDownload(canvas, 'todos-los-pedidos-' + getTodayISO() + '.png');
+        });
+      }
+
+      /* ---- Supabase Sync (Opcional, Offline-First) ---- */
+      var SB_STORAGE_KEY = 'bajo_pedido_supabase_v1';
+
+      function getSupabaseConfig() {
+        try {
+          var raw = localStorage.getItem(SB_STORAGE_KEY);
+          if (!raw) return null;
+          var cfg = JSON.parse(raw);
+          if (cfg && cfg.url && cfg.key) {
+            return {
+              url: String(cfg.url).replace(/\/+$/, ''),
+              key: String(cfg.key).trim(),
+              table: String(cfg.table || 'encargos').trim()
+            };
+          }
+        } catch (err) {}
+        return null;
+      }
+
+      function updateSupabaseStatusBadge() {
+        var el = document.getElementById('sbStatusLabel');
+        if (!el) return;
+        var cfg = getSupabaseConfig();
+        el.textContent = cfg ? 'Conectado' : 'Offline';
+      }
+
+      function supabaseHeaders(cfg) {
+        return {
+          'apikey': cfg.key,
+          'Authorization': 'Bearer ' + cfg.key,
+          'Content-Type': 'application/json'
+        };
+      }
+
+      function upsertOrderToSupabase(order) {
+        var cfg = getSupabaseConfig();
+        if (!cfg || (typeof navigator !== 'undefined' && navigator.onLine === false)) return;
+        var row = {
+          id: order.id,
+          cliente: order.cliente,
+          telefono: order.telefono || '',
+          fecha: order.fecha || getTodayISO(),
+          estado: order.estado || 'Por pedir',
+          abono: Number(order.abono) || 0,
+          items: getOrderItems(order)
+        };
+        try {
+          var headers = supabaseHeaders(cfg);
+          headers['Prefer'] = 'resolution=merge-duplicates';
+          fetch(cfg.url + '/rest/v1/' + encodeURIComponent(cfg.table), {
+            method: 'POST',
+            headers: headers,
+            body: JSON.stringify(row)
+          }).catch(function () {});
+        } catch (err) {}
+      }
+
+      function deleteOrderFromSupabase(id) {
+        var cfg = getSupabaseConfig();
+        if (!cfg || (typeof navigator !== 'undefined' && navigator.onLine === false)) return;
+        try {
+          fetch(cfg.url + '/rest/v1/' + encodeURIComponent(cfg.table) + '?id=eq.' + encodeURIComponent(id), {
+            method: 'DELETE',
+            headers: supabaseHeaders(cfg)
+          }).catch(function () {});
+        } catch (err) {}
+      }
+
+      function syncFromSupabase(showFeedback) {
+        var cfg = getSupabaseConfig();
+        if (!cfg) {
+          if (showFeedback) showToast('Configura primero tu proyecto Supabase');
+          return;
+        }
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          if (showFeedback) showToast('Sin internet: usando copia local');
+          return;
+        }
+        try {
+          fetch(cfg.url + '/rest/v1/' + encodeURIComponent(cfg.table) + '?select=*', {
+            method: 'GET',
+            headers: supabaseHeaders(cfg)
+          })
+            .then(function (res) {
+              if (!res.ok) throw new Error('HTTP ' + res.status);
+              return res.json();
+            })
+            .then(function (rows) {
+              if (Array.isArray(rows) && rows.length > 0) {
+                state.orders = rows;
+                saveOrders();
+                renderAll();
+                if (showFeedback) showToast('Sincronizado con Supabase (' + rows.length + ' encargos)');
+              } else if (Array.isArray(rows) && rows.length === 0 && state.orders.length > 0) {
+                state.orders.forEach(upsertOrderToSupabase);
+                if (showFeedback) showToast('Encargos locales subidos a Supabase');
+              } else if (showFeedback) {
+                showToast('Conectado a Supabase (0 encargos)');
+              }
+            })
+            .catch(function () {
+              if (showFeedback) showToast('No se pudo conectar con Supabase (revisa URL, Key o RLS)');
+            });
+        } catch (err) {
+          if (showFeedback) showToast('Error de conexión con Supabase');
+        }
+      }
+
       function exportBackup() {
         var payload = {
           app: 'BajoPedido',
@@ -2524,6 +3082,61 @@
           renderSupplierSummary();
         });
 
+        document.getElementById('btnDownloadAllOrdersPng').addEventListener('click', downloadAllOrdersImage);
+        document.getElementById('btnDownloadSupplierPng').addEventListener('click', downloadSupplierImage);
+
+        document.getElementById('btnOpenSupabase').addEventListener('click', function () {
+          var cfg = getSupabaseConfig();
+          document.getElementById('sbUrl').value = cfg ? cfg.url : '';
+          document.getElementById('sbKey').value = cfg ? cfg.key : '';
+          document.getElementById('sbTable').value = cfg ? cfg.table : 'encargos';
+          document.getElementById('supabaseModal').classList.remove('hidden');
+        });
+        document.getElementById('btnCloseSupabaseModal').addEventListener('click', function () {
+          document.getElementById('supabaseModal').classList.add('hidden');
+        });
+        document.getElementById('btnCopySql').addEventListener('click', function () {
+          var tableName = (document.getElementById('sbTable').value || 'encargos').trim();
+          var sql =
+            'create table if not exists ' + tableName + ' (\n' +
+            '  id text primary key,\n' +
+            '  cliente text not null,\n' +
+            '  telefono text,\n' +
+            '  fecha text,\n' +
+            '  estado text,\n' +
+            '  abono numeric default 0,\n' +
+            '  items jsonb not null default \'[]\'::jsonb,\n' +
+            '  updated_at timestamptz default now()\n' +
+            ');\n' +
+            'alter table ' + tableName + ' disable row level security;';
+          copyTextToClipboard(sql);
+        });
+        document.getElementById('btnSyncNow').addEventListener('click', function () {
+          syncFromSupabase(true);
+        });
+        document.getElementById('btnDisconnectSupabase').addEventListener('click', function () {
+          try { localStorage.removeItem(SB_STORAGE_KEY); } catch (err) {}
+          updateSupabaseStatusBadge();
+          document.getElementById('supabaseModal').classList.add('hidden');
+          showToast('Supabase desconectado (modo local)');
+        });
+        document.getElementById('supabaseForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var url = document.getElementById('sbUrl').value.trim().replace(/\/+$/, '');
+          var key = document.getElementById('sbKey').value.trim();
+          var table = (document.getElementById('sbTable').value || 'encargos').trim();
+          if (!url || !key) {
+            showToast('Ingresa la URL y Anon Key de Supabase');
+            return;
+          }
+          try {
+            localStorage.setItem(SB_STORAGE_KEY, JSON.stringify({ url: url, key: key, table: table }));
+          } catch (err) {}
+          updateSupabaseStatusBadge();
+          document.getElementById('supabaseModal').classList.add('hidden');
+          syncFromSupabase(true);
+        });
+
         document.getElementById('btnCopySupplierList').addEventListener('click', function () {
           var groups = getSupplierGroups();
           if (groups.length === 0) {
@@ -2618,6 +3231,7 @@
           }
 
           saveOrders();
+          upsertOrderToSupabase(payload);
           renderAll();
           closeOrderModal();
         });
@@ -2662,6 +3276,7 @@
               function () {
                 state.orders = state.orders.filter(function (o) { return o.id !== id; });
                 saveOrders();
+                deleteOrderFromSupabase(id);
                 renderAll();
                 showToast('Encargo eliminado');
               }
@@ -2671,6 +3286,7 @@
             if (next) {
               order.estado = next;
               saveOrders();
+              upsertOrderToSupabase(order);
               renderAll();
               showToast('Estado cambiado a "' + next + '"');
             }
@@ -2678,6 +3294,8 @@
             openAbonoModal(order);
           } else if (action === 'copy-msg') {
             copyTextToClipboard(buildClientMessage(order));
+          } else if (action === 'download-card') {
+            downloadOrderImage(order);
           }
         });
 
@@ -2689,6 +3307,7 @@
           if (!order) return;
           order.estado = sel.value;
           saveOrders();
+          upsertOrderToSupabase(order);
           renderAll();
           showToast('Estado actualizado');
         });
@@ -2701,6 +3320,7 @@
           state.orders.forEach(function (o) {
             if (ids.indexOf(o.id) !== -1 && o.estado === 'Por pedir') {
               o.estado = 'Pedido a proveedor';
+              upsertOrderToSupabase(o);
               updated++;
             }
           });
@@ -2725,6 +3345,7 @@
           if (!order || extra <= 0) return;
           order.abono = (Number(order.abono) || 0) + extra;
           saveOrders();
+          upsertOrderToSupabase(order);
           renderAll();
           closeAbonoModal();
           showToast('Abono de ' + formatUSD(extra) + ' registrado');
@@ -2761,7 +3382,9 @@
 
       loadOrders();
       bindEvents();
+      updateSupabaseStatusBadge();
       renderAll();
+      syncFromSupabase(false);
 
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
         window.addEventListener('load', function () {
