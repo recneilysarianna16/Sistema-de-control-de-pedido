@@ -714,6 +714,65 @@
       padding: 0 0.5rem;
     }
 
+    /* Pagination */
+    .pagination-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.625rem;
+      padding-top: 0.5rem;
+      padding-bottom: 0.25rem;
+    }
+
+    .pagination-bar {
+      display: inline-flex;
+      align-items: stretch;
+      background-color: var(--white);
+      border: 1px solid var(--rose-200);
+      border-radius: 0.875rem;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(94, 11, 37, 0.06);
+      max-width: 100%;
+    }
+
+    .page-btn {
+      min-width: 2.35rem;
+      padding: 0.5625rem 0.75rem;
+      border: none;
+      border-right: 1px solid var(--rose-200);
+      background-color: var(--white);
+      color: var(--wine-800);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .page-btn:last-child {
+      border-right: none;
+    }
+
+    .page-btn:hover:not(:disabled):not(.active) {
+      background-color: var(--rose-50);
+    }
+
+    .page-btn.active {
+      background-color: var(--wine-900);
+      color: var(--white);
+      font-weight: 700;
+    }
+
+    .page-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .pagination-info {
+      font-size: 0.8125rem;
+      color: rgba(136, 19, 55, 0.75);
+      font-weight: 500;
+    }
+
     /* Supplier View */
     .supplier-header {
       background-color: rgba(255, 255, 255, 0.88);
@@ -1183,6 +1242,78 @@
       text-decoration: underline;
     }
 
+    /* Product Photos */
+    .item-left-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.625rem;
+      min-width: 0;
+    }
+
+    .item-thumb {
+      width: 3rem;
+      height: 3rem;
+      border-radius: 0.75rem;
+      object-fit: cover;
+      border: 1px solid var(--rose-200);
+      flex-shrink: 0;
+      cursor: pointer;
+      background-color: var(--white);
+      transition: transform 0.15s ease;
+    }
+
+    .item-thumb:hover {
+      transform: scale(1.04);
+    }
+
+    .form-photo-row {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-photo {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.4375rem 0.75rem;
+      border-radius: 0.75rem;
+      border: 1px solid var(--rose-200);
+      background-color: var(--white);
+      color: var(--wine-900);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-photo:hover {
+      background-color: var(--rose-100);
+    }
+
+    .btn-photo svg {
+      width: 0.875rem;
+      height: 0.875rem;
+    }
+
+    .form-thumb-preview {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 0.625rem;
+      object-fit: cover;
+      border: 1px solid var(--rose-200);
+      background-color: var(--white);
+    }
+
+    .photo-lightbox-img {
+      width: 100%;
+      max-height: 70vh;
+      object-fit: contain;
+      border-radius: 1rem;
+      background-color: var(--rose-50);
+    }
+
     /* Toast */
     .toast {
       position: fixed;
@@ -1318,6 +1449,7 @@
       </div>
 
       <div id="ordersList" class="cards-stack"></div>
+      <nav id="ordersPagination" class="pagination-wrap" aria-label="Paginación de pedidos"></nav>
     </section>
 
     <!-- VISTA 2: RESUMEN PARA PEDIR AL PROVEEDOR -->
@@ -1480,6 +1612,23 @@
     </div>
   </div>
 
+  <!-- MODAL: Ver Foto de Producto -->
+  <div id="photoModal" class="modal-backdrop centered hidden" role="dialog" aria-modal="true" aria-labelledby="photoModalTitle">
+    <div class="modal-box sm" style="max-width: 28rem;">
+      <div class="modal-header">
+        <h3 id="photoModalTitle" class="modal-title">Foto del producto</h3>
+        <button id="btnClosePhotoModal" type="button" aria-label="Cerrar foto" class="btn-close">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body" style="align-items: center;">
+        <img id="photoModalImg" src="" alt="Foto del producto" class="photo-lightbox-img" />
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="toast hidden"></div>
 
@@ -1504,12 +1653,15 @@
         'Entregado': 'badge-entregado'
       };
 
+      var PAGE_SIZE = 6;
+
       var state = {
         orders: [],
         activeTab: 'orders',
         search: '',
         statusFilter: 'Todos',
-        supplierScope: 'Por pedir'
+        supplierScope: 'Por pedir',
+        currentPage: 1
       };
 
       var memoryFallback = null;
@@ -1784,16 +1936,27 @@
           return (b.fecha || '').localeCompare(a.fecha || '');
         });
 
+        var paginationEl = document.getElementById('ordersPagination');
+
         if (filtered.length === 0) {
           container.innerHTML =
             '<div class="empty-card">' +
               '<p class="empty-title">No hay encargos que coincidan</p>' +
               '<p class="empty-sub">Prueba cambiando el filtro o crea un nuevo encargo.</p>' +
             '</div>';
+          if (paginationEl) paginationEl.innerHTML = '';
           return;
         }
 
-        container.innerHTML = filtered.map(function (o) {
+        var totalItems = filtered.length;
+        var totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
+        if (state.currentPage > totalPages) state.currentPage = totalPages;
+        if (state.currentPage < 1) state.currentPage = 1;
+
+        var startIdx = (state.currentPage - 1) * PAGE_SIZE;
+        var pageItems = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
+        container.innerHTML = pageItems.map(function (o) {
           var items = getOrderItems(o);
           var total = calcOrderTotal(o);
           var balance = calcOrderBalance(o);
@@ -1808,14 +1971,20 @@
 
           var itemsHtml = items.map(function (it) {
             var lineTotal = (Number(it.cantidad) || 0) * (Number(it.precioUnitario) || 0);
+            var thumbHtml = it.foto
+              ? '<img src="' + escapeHtml(it.foto) + '" alt="' + escapeHtml(it.producto) + '" class="item-thumb" data-action="view-photo" data-title="' + escapeHtml(it.producto) + '" />'
+              : '';
             return (
               '<div class="order-item-line">' +
-                '<div>' +
-                  '<p class="product-title">' +
-                    '<span class="qty-pill">' + escapeHtml(it.cantidad) + 'x</span>' +
-                    escapeHtml(it.producto) +
-                  '</p>' +
-                  (it.variante ? '<p class="product-variant">Variante: ' + escapeHtml(it.variante) + '</p>' : '') +
+                '<div class="item-left-wrap">' +
+                  thumbHtml +
+                  '<div>' +
+                    '<p class="product-title">' +
+                      '<span class="qty-pill">' + escapeHtml(it.cantidad) + 'x</span>' +
+                      escapeHtml(it.producto) +
+                    '</p>' +
+                    (it.variante ? '<p class="product-variant">Variante: ' + escapeHtml(it.variante) + '</p>' : '') +
+                  '</div>' +
                 '</div>' +
                 '<span class="item-subtotal">' + formatUSD(lineTotal) + '</span>' +
               '</div>'
@@ -1894,6 +2063,33 @@
             '</article>'
           );
         }).join('');
+
+        renderPagination(paginationEl, state.currentPage, totalPages, totalItems);
+      }
+
+      function renderPagination(el, currentPage, totalPages, totalItems) {
+        if (!el) return;
+        var maxVisible = 5;
+        var startPage = Math.max(1, currentPage - Math.floor(maxVisible / 2));
+        var endPage = Math.min(totalPages, startPage + maxVisible - 1);
+        if (endPage - startPage + 1 < maxVisible) {
+          startPage = Math.max(1, endPage - maxVisible + 1);
+        }
+
+        var buttonsHtml =
+          '<button type="button" class="page-btn" data-page="' + (currentPage - 1) + '"' + (currentPage <= 1 ? ' disabled' : '') + '>Anterior</button>';
+
+        for (var p = startPage; p <= endPage; p++) {
+          buttonsHtml +=
+            '<button type="button" class="page-btn' + (p === currentPage ? ' active' : '') + '" data-page="' + p + '"' + (p === currentPage ? ' aria-current="page"' : '') + '>' + p + '</button>';
+        }
+
+        buttonsHtml +=
+          '<button type="button" class="page-btn" data-page="' + (currentPage + 1) + '"' + (currentPage >= totalPages ? ' disabled' : '') + '>Siguiente</button>';
+
+        el.innerHTML =
+          '<div class="pagination-bar">' + buttonsHtml + '</div>' +
+          '<p class="pagination-info">Página ' + currentPage + ' de ' + totalPages + ' · Total: ' + totalItems + '</p>';
       }
 
       function getSupplierGroups() {
@@ -2022,11 +2218,50 @@
         });
       }
 
+      function compressImageFile(file, callback) {
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          var img = new Image();
+          img.onload = function () {
+            var maxDim = 480;
+            var w = img.width;
+            var h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            var canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            var ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            try {
+              var dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+              callback(dataUrl);
+            } catch (err) {
+              callback(ev.target.result);
+            }
+          };
+          img.onerror = function () {
+            showToast('No se pudo leer la imagen');
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
       function addFormItemRow(itemData) {
         var container = document.getElementById('formItemsContainer');
-        var data = itemData || { producto: '', variante: '', cantidad: 1, precioUnitario: '' };
+        var data = itemData || { producto: '', variante: '', cantidad: 1, precioUnitario: '', foto: '' };
+        var hasPhoto = Boolean(data.foto);
         var row = document.createElement('div');
         row.className = 'form-item-card';
+        row.setAttribute('data-item-foto', data.foto || '');
         row.innerHTML =
           '<div class="form-item-head">' +
             '<span class="item-row-label">Producto</span>' +
@@ -2051,6 +2286,15 @@
               '<label class="field-label">Precio Unitario USD *</label>' +
               '<input type="number" data-item-field="precioUnitario" min="0" step="0.01" required placeholder="0.00" class="input-field" value="' + (data.precioUnitario !== '' && data.precioUnitario != null ? escapeHtml(data.precioUnitario) : '') + '" />' +
             '</div>' +
+          '</div>' +
+          '<div class="form-photo-row">' +
+            '<input type="file" accept="image/*" class="hidden" data-item-photo-input="1" />' +
+            '<button type="button" class="btn-photo" data-action="pick-photo">' +
+              '<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" /><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" /></svg>' +
+              '<span data-photo-btn-text>' + (hasPhoto ? 'Cambiar foto' : 'Subir foto (opcional)') + '</span>' +
+            '</button>' +
+            '<img src="' + (hasPhoto ? escapeHtml(data.foto) : '') + '" alt="Vista previa" class="form-thumb-preview' + (hasPhoto ? '' : ' hidden') + '" data-photo-preview />' +
+            '<button type="button" class="btn-remove-item' + (hasPhoto ? '' : ' hidden') + '" data-action="clear-photo">Quitar foto</button>' +
           '</div>';
         container.appendChild(row);
         refreshItemRowControls();
@@ -2077,11 +2321,13 @@
           var vari = row.querySelector('[data-item-field="variante"]').value.trim();
           var qty = Math.max(1, parseInt(row.querySelector('[data-item-field="cantidad"]').value, 10) || 1);
           var price = Math.max(0, parseFloat(row.querySelector('[data-item-field="precioUnitario"]').value) || 0);
+          var foto = row.getAttribute('data-item-foto') || '';
           list.push({
             producto: prod,
             variante: vari,
             cantidad: qty,
-            precioUnitario: price
+            precioUnitario: price,
+            foto: foto
           });
         });
         return list;
@@ -2240,11 +2486,13 @@
 
         document.getElementById('searchInput').addEventListener('input', function (e) {
           state.search = e.target.value;
+          state.currentPage = 1;
           renderOrders();
         });
 
         document.getElementById('statusFilter').addEventListener('change', function (e) {
           state.statusFilter = e.target.value;
+          state.currentPage = 1;
           syncFilterPills();
           renderOrders();
         });
@@ -2253,8 +2501,22 @@
           var btn = e.target.closest('.filter-pill');
           if (!btn) return;
           state.statusFilter = btn.getAttribute('data-filter');
+          state.currentPage = 1;
           syncFilterPills();
           renderOrders();
+        });
+
+        document.getElementById('ordersPagination').addEventListener('click', function (e) {
+          var btn = e.target.closest('button[data-page]');
+          if (!btn || btn.disabled) return;
+          var targetPage = parseInt(btn.getAttribute('data-page'), 10);
+          if (!targetPage || targetPage === state.currentPage) return;
+          state.currentPage = targetPage;
+          renderOrders();
+          var listTop = document.getElementById('viewOrders');
+          if (listTop && listTop.scrollIntoView) {
+            listTop.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
         });
 
         document.getElementById('supplierScopeSelect').addEventListener('change', function (e) {
@@ -2287,6 +2549,26 @@
         });
 
         document.getElementById('formItemsContainer').addEventListener('click', function (e) {
+          var pickBtn = e.target.closest('button[data-action="pick-photo"]');
+          if (pickBtn) {
+            var row = pickBtn.closest('.form-item-card');
+            var fileIn = row.querySelector('input[data-item-photo-input]');
+            fileIn.value = '';
+            fileIn.click();
+            return;
+          }
+
+          var clearPhotoBtn = e.target.closest('button[data-action="clear-photo"]');
+          if (clearPhotoBtn) {
+            var pRow = clearPhotoBtn.closest('.form-item-card');
+            pRow.setAttribute('data-item-foto', '');
+            pRow.querySelector('[data-photo-preview]').src = '';
+            pRow.querySelector('[data-photo-preview]').classList.add('hidden');
+            pRow.querySelector('[data-photo-btn-text]').textContent = 'Subir foto (opcional)';
+            clearPhotoBtn.classList.add('hidden');
+            return;
+          }
+
           var removeBtn = e.target.closest('.btn-remove-item');
           if (!removeBtn) return;
           var rows = document.querySelectorAll('#formItemsContainer .form-item-card');
@@ -2294,6 +2576,20 @@
           removeBtn.closest('.form-item-card').remove();
           refreshItemRowControls();
           updateLiveTotals();
+        });
+
+        document.getElementById('formItemsContainer').addEventListener('change', function (e) {
+          var fileIn = e.target.closest('input[data-item-photo-input]');
+          if (!fileIn || !fileIn.files || !fileIn.files[0]) return;
+          var row = fileIn.closest('.form-item-card');
+          compressImageFile(fileIn.files[0], function (dataUrl) {
+            row.setAttribute('data-item-foto', dataUrl);
+            var preview = row.querySelector('[data-photo-preview]');
+            preview.src = dataUrl;
+            preview.classList.remove('hidden');
+            row.querySelector('[data-photo-btn-text]').textContent = 'Cambiar foto';
+            row.querySelector('button[data-action="clear-photo"]').classList.remove('hidden');
+          });
         });
 
         document.getElementById('formItemsContainer').addEventListener('input', updateLiveTotals);
@@ -2327,6 +2623,14 @@
         });
 
         document.getElementById('ordersList').addEventListener('click', function (e) {
+          var thumb = e.target.closest('img[data-action="view-photo"]');
+          if (thumb) {
+            document.getElementById('photoModalTitle').textContent = thumb.getAttribute('data-title') || 'Foto del producto';
+            document.getElementById('photoModalImg').src = thumb.getAttribute('src');
+            document.getElementById('photoModal').classList.remove('hidden');
+            return;
+          }
+
           var waLink = e.target.closest('a[data-action="wa-link"]');
           if (waLink) {
             if (typeof navigator !== 'undefined' && navigator.onLine === false) {
@@ -2424,6 +2728,15 @@
           renderAll();
           closeAbonoModal();
           showToast('Abono de ' + formatUSD(extra) + ' registrado');
+        });
+
+        document.getElementById('btnClosePhotoModal').addEventListener('click', function () {
+          document.getElementById('photoModal').classList.add('hidden');
+        });
+        document.getElementById('photoModal').addEventListener('click', function (e) {
+          if (e.target.id === 'photoModal') {
+            document.getElementById('photoModal').classList.add('hidden');
+          }
         });
 
         document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirm);
