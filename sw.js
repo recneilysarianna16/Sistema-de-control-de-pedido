@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bajo-pedido-v2';
+const CACHE_NAME = 'bajo-pedido-v4';
 const ASSETS = ['./', './index.html'];
 
 self.addEventListener('install', (event) => {
