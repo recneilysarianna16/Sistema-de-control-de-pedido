@@ -2888,7 +2888,7 @@
           var cfg = JSON.parse(raw);
           if (cfg && cfg.url && cfg.key) {
             return {
-              url: String(cfg.url).replace(/\/+$/, ''),
+              url: String(cfg.url).trim().replace(/\/+$/, '').replace(/\/rest\/v1$/i, ''),
               key: String(cfg.key).trim(),
               table: String(cfg.table || 'encargos').trim()
             };
@@ -3122,7 +3122,7 @@
         });
         document.getElementById('supabaseForm').addEventListener('submit', function (e) {
           e.preventDefault();
-          var url = document.getElementById('sbUrl').value.trim().replace(/\/+$/, '');
+          var url = document.getElementById('sbUrl').value.trim().replace(/\/+$/, '').replace(/\/rest\/v1$/i, '');
           var key = document.getElementById('sbKey').value.trim();
           var table = (document.getElementById('sbTable').value || 'encargos').trim();
           if (!url || !key) {
